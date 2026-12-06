@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SprintDesk — Spec-Driven Kanban Board</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <div>
+          <h1>SprintDesk</h1>
+          <p class="subtitle">Built via GitHub Spec Kit &middot; 001-sprintdesk-kanban</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill pill-cyan" id="total-count">0 Tasks</span>
+        <span class="pill pill-green" id="sync-status">Persisted &middot; JSON + localStorage</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="composer-card">
+        <form id="task-form" novalidate>
+          <input
+            id="task-title-input"
+            type="text"
+            placeholder="Add a sprint task (e.g., Ship /speckit-analyze CI gate)..."
+            maxlength="140"
+            autocomplete="off"
+          />
+          <select id="task-priority-select" aria-label="Task priority">
+            <option value="high">High Priority</option>
+            <option value="medium" selected>Medium Priority</option>
+            <option value="low">Low Priority</option>
+          </select>
+          <button id="add-task-btn" type="submit">+ Add Task</button>
+        </form>
+        <div id="feedback-bar" class="feedback" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="board" aria-label="Kanban Board">
+        <div class="column" data-status="todo">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="col-dot dot-todo"></span>
+              <h2>To Do</h2>
+            </div>
+            <span class="count-badge" id="count-todo">0</span>
+          </div>
+          <div class="column-body" id="col-todo"></div>
+        </div>
+
+        <div class="column" data-status="in-progress">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="col-dot dot-progress"></span>
+              <h2>In Progress</h2>
+            </div>
+            <span class="count-badge" id="count-in-progress">0</span>
+          </div>
+          <div class="column-body" id="col-in-progress"></div>
+        </div>
+
+        <div class="column" data-status="done">
+          <div class="column-header">
+            <div class="column-title">
+              <span class="col-dot dot-done"></span>
+              <h2>Done</h2>
+            </div>
+            <span class="count-badge" id="count-done">0</span>
+          </div>
+          <div class="column-body" id="col-done"></div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
