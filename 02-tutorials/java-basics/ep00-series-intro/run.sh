@@ -1,14 +1,11 @@
 #!/usr/bin/env sh
-set -eu
+set -e
 
-echo "=== Java 21 LTS Environment Readiness Check ==="
+echo "=== 1. Verify Java 21 LTS Toolchain ==="
 java -version 2>&1
 javac -version 2>&1
 
-BUILD_DIR="/tmp/cwg-ep00-build"
-rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR"
-
-javac -d "$BUILD_DIR" EnvCheck.java
-java -cp "$BUILD_DIR" EnvCheck
-rm -rf "$BUILD_DIR"
+echo ""
+echo "=== 2. Compile & Run Environment Readiness Probe ==="
+javac -d /tmp/envcheck EnvCheck.java
+java -cp /tmp/envcheck EnvCheck

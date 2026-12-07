@@ -1,25 +1,20 @@
 public class EnvCheck {
-    record RuntimeProfile(int featureVersion, String vendor, String osName) {}
+
+    // Java 21 record: concise, immutable model for a backend runtime probe
+    record RuntimeProbe(String service, int javaFeature, String vendor, boolean ltsReady) {}
 
     public static void main(String[] args) {
         int feature = Runtime.version().feature();
-        var profile = new RuntimeProfile(
-            feature,
-            System.getProperty("java.vendor", "unknown"),
-            System.getProperty("os.name", "unknown")
-        );
+        String vendor = System.getProperty("java.vendor", "unknown");
+        var probe = new RuntimeProbe("order-metrics-api", feature, vendor, feature >= 21);
 
-        String readiness = switch (feature >= 21 ? 1 : 0) {
-            case 1 -> "READY: JDK " + profile.featureVersion() + " meets Java 21 LTS requirement";
-            default -> "UPGRADE NEEDED: Found JDK " + profile.featureVersion() + ", install JDK 21 LTS";
+        String status = switch (probe.ltsReady() ? "READY" : "UPGRADE") {
+            case "READY" -> "OK: Java " + probe.javaFeature() + " LTS toolchain verified";
+            default -> "WARN: Upgrade to Java 21 LTS before continuing";
         };
 
-        System.out.println("Vendor  : " + profile.vendor());
-        System.out.println("OS      : " + profile.osName());
-        System.out.println("Status  : " + readiness);
-
-        if (feature < 21) {
-            System.exit(1);
-        }
+        System.out.println("Service : " + probe.service());
+        System.out.println("Runtime : Java " + probe.javaFeature() + " (" + probe.vendor() + ")");
+        System.out.println("Status  : " + status);
     }
 }

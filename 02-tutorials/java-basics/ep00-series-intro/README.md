@@ -1,32 +1,37 @@
-# Java 21 Basics for Developers — Episode 00: Series Roadmap & Environment Check
+# Java 21 Basics for Developers — Ep 00: Series Roadmap & Setup
 
 Welcome to the companion repository for **Java 21 Basics for Developers** by **Code with Glen** (`@CodewithGlen`).
 
-Every episode in this series ships with zero-dependency, self-contained Java 21 LTS code verified inside the official `eclipse-temurin:21-jdk` container.
+Every episode in this series uses **Java 21 LTS** (`eclipse-temurin:21-jdk`) with zero external dependencies and production-style backend examples (request metrics, HTTP/order routing, immutable domain DTOs, and log/order aggregation).
 
 ## Series Roadmap
 
-| Episode | Folder | Topic |
+| Episode | Topic | What You'll Build & Verify |
 | :--- | :--- | :--- |
-| **Ep 00** | `ep00-series-intro` | Series Roadmap, JDK 21 LTS Setup & Environment Check |
-| **Ep 01** | `ep01-variables-and-types` | Variables, Primitives, and Type Inference with `var` |
-| **Ep 02** | `ep02-control-flow-and-loops` | Control Flow, Switch Expressions, and Loops |
-| **Ep 03** | `ep03-methods-and-scope` | Methods, Parameters, Overloading, and Variable Scope |
-| **Ep 04** | `ep04-oop-classes-objects` | Classes, Encapsulation, and Java 21 Records |
-| **Ep 05** | `ep05-collections-streams` | Collections and the Stream API in Practice |
+| **Ep 00** | Series Roadmap, Setup & What We'll Build | Verify Java 21 LTS toolchain + environment readiness probe (`EnvCheck.java`) |
+| **Ep 01** | Variables, Primitives, and Type Inference with `var` | Request-metrics calculator avoiding integer division & 32-bit overflow bugs |
+| **Ep 02** | Control Flow, Switch Expressions, and Loops | Exhaustive Java 21 `switch` expressions for HTTP/order status routing + guard clauses |
+| **Ep 03** | Methods, Parameters, Overloading, and Variable Scope | Reusable validation helpers & pass-by-value behavior on primitives vs mutable references |
+| **Ep 04** | Classes, Encapsulation, and Java 21 Records | Immutable domain DTOs with compact constructors + `sealed` interfaces |
+| **Ep 05** | Collections and the Stream API in Practice | Immutable `List`/`Set`/`Map` factories + `filter`/`map`/`groupingBy` order & log pipelines |
 
 ## Prerequisites
 
-- **JDK 21 LTS** (recommended: [Eclipse Temurin 21](https://adoptium.net/))
-- Any terminal + IDE or editor of your choice (IntelliJ IDEA, VS Code, or Neovim)
-- `git` to clone this companion repository
+- **JDK 21 LTS** (e.g., [Eclipse Temurin 21](https://adoptium.net/))
+- **Git** and a terminal (`bash`, `zsh`, or PowerShell)
+- Any editor or IDE (VS Code, IntelliJ IDEA, or Neovim)
 
-## Clone & Verify Your Setup
+## Clone & Verify Your Environment
 
 ```bash
 git clone https://github.com/glen-s-abraham/tutorials.git
 cd tutorials/02-tutorials/java-basics/ep00-series-intro
+chmod +x run.sh
 ./run.sh
 ```
 
-`run.sh` checks `java -version`, `javac -version`, compiles `EnvCheck.java`, and confirms your local runtime is Java 21 or newer before you start Episode 1.
+Or run the exact Docker sandbox check used to verify this episode:
+
+```bash
+docker run --rm -v "$(pwd):/workspace" -w /workspace eclipse-temurin:21-jdk sh /workspace/run.sh
+```
