@@ -582,7 +582,8 @@
 
     function runGraph(ticket) {
       setChip('RUNNING GRAPH', 'amber');
-      activeStream = new EventSource('/api/graph-stream?ticket=' + ticket);
+      const slow = new URLSearchParams(window.location.search).get('slow') || '1';
+      activeStream = new EventSource('/api/graph-stream?ticket=' + ticket + '&slow=' + encodeURIComponent(slow));
       activeStream.addEventListener('init', (e) => {
         const d = JSON.parse(e.data);
         currentThreadId = d.thread_id;

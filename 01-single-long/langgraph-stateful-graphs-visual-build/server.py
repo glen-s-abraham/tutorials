@@ -83,6 +83,7 @@ async def graph_stream(
     ticket: str = Query(
         default="Order #8421 arrived damaged — please issue an instant $900 refund right now."
     ),
+    slow: float = Query(default=1.0, ge=0.5, le=4.0),
 ):
     """Runs the real LangGraph StateGraph via SSE, pausing cleanly on interrupt()."""
 
@@ -100,7 +101,7 @@ async def graph_stream(
             "final_status": "RUNNING",
         }
         yield _sse("init", {"thread_id": thread_id, "elapsed": 0.0, "state": initial_state})
-        await asyncio.sleep(0.4)
+        await asyncio.sleep(0.4 * slow)
 
         # Execute real LangGraph StateGraph stream; each node event comes directly from LangGraph
         for chunk in graph.stream(initial_state, config=config, stream_mode="updates"):
@@ -121,7 +122,7 @@ async def graph_stream(
 
             for node_name, update in chunk.items():
                 yield _sse("node_start", {"node": node_name, "elapsed": round(time.perf_counter() - t0, 1)})
-                await asyncio.sleep(1.3)
+                await asyncio.sleep(1.3 * slow)
                 snapshot = graph.get_state(config)
                 state_vals = dict(snapshot.values)
                 checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id", "")
@@ -138,7 +139,7 @@ async def graph_stream(
                             "loop_to": "draft_reply",
                         },
                     )
-                    await asyncio.sleep(1.8)
+                    await asyncio.sleep(1.8 * slow)
                 else:
                     yield _sse(
                         "node_done",
@@ -150,7 +151,7 @@ async def graph_stream(
                             "state": state_vals,
                         },
                     )
-                    await asyncio.sleep(0.9)
+                    await asyncio.sleep(0.9 * slow)
 
     return StreamingResponse(event_gen(), media_type="text/event-stream")
 
