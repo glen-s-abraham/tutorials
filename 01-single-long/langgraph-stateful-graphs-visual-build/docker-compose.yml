@@ -1,0 +1,9 @@
+services:
+  langgraph-visualizer:
+    build: .
+    ports:
+      - "8088:8088"
+    environment:
+      # Optional: point to local Ollama (e.g. http://host.docker.internal:11434)
+      - OLLAMA_URL=
+      - OLLAMA_MODEL=llama3.2

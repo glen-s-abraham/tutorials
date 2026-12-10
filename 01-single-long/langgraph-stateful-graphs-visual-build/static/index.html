@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LangGraph Visual Refund Agent — @CodewithGlen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 12px #38bdf8;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #0d1117;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: #8b949e;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab.active-linear { background: rgba(248, 113, 113, 0.18); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.5); }
+    .tab.active-graph { background: rgba(52, 211, 153, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.5); }
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 13px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .pill.cap { border-color: rgba(251, 191, 36, 0.55); color: #fbbf24; }
+    .pill.timer { border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; min-width: 120px; text-align: center; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      background: #11161d;
+      border-bottom: 1px solid #30363d;
+    }
+    .ticket-input {
+      flex: 1;
+      background: #0d1117;
+      border: 1.5px solid #30363d;
+      color: #e6edf3;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    .run-btn {
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      color: #091018;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.3);
+    }
+    .run-btn.linear-btn {
+      background: linear-gradient(135deg, #f87171, #fb923c);
+      color: #16090a;
+      box-shadow: 0 6px 20px rgba(248, 113, 113, 0.3);
+    }
+
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 18px;
+      padding: 18px 22px;
+      min-height: 0;
+    }
+    .panel {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: #11161d;
+      border-bottom: 1px solid #30363d;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+    .status-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid #30363d;
+    }
+    .status-chip.amber { background: rgba(251, 191, 36, 0.18); color: #fbbf24; border-color: #fbbf24; }
+    .status-chip.red { background: rgba(248, 113, 113, 0.2); color: #f87171; border-color: #f87171; }
+    .status-chip.blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border-color: #38bdf8; }
+    .status-chip.emerald { background: rgba(52, 211, 153, 0.2); color: #34d399; border-color: #34d399; }
+
+    .canvas-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 45%), #0d1117;
+    }
+
+    .banner {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .banner.show { display: flex; }
+    .banner.red { background: rgba(69, 10, 10, 0.96); border: 2px solid #f87171; color: #fecaca; }
+    .banner.blue { background: rgba(12, 34, 54, 0.96); border: 2px solid #38bdf8; color: #e0f2fe; }
+    .banner.emerald { background: rgba(6, 46, 36, 0.96); border: 2px solid #34d399; color: #d1fae5; }
+
+    .state-body {
+      flex: 1;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .state-kv {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .kv-label {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 5px;
+    }
+    .kv-val {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #e6edf3;
+      word-break: break-word;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; }
+
+    .approval-box {
+      display: none;
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(14, 42, 68, 0.92);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+    .approval-box.show { display: block; }
+    .approval-title {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+    .approve-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #34d399;
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(52, 211, 153, 0.4);
+    }
+
+    /* SVG Node Styles */
+    .node-rect { fill: #161b22; stroke: #30363d; stroke-width: 2.5; transition: all 0.25s ease; }
+    .node-running .node-rect { fill: rgba(251, 191, 36, 0.16); stroke: #fbbf24; stroke-width: 3.5; filter: drop-shadow(0 0 12px rgba(251,191,36,0.5)); }
+    .node-error .node-rect { fill: rgba(248, 113, 113, 0.18); stroke: #f87171; stroke-width: 3.5; filter: drop-shadow(0 0 14px rgba(248,113,113,0.65)); }
+    .node-paused .node-rect { fill: rgba(56, 189, 248, 0.2); stroke: #38bdf8; stroke-width: 3.5; filter: drop-shadow(0 0 14px rgba(56,189,248,0.65)); }
+    .node-done .node-rect { fill: rgba(52, 211, 153, 0.16); stroke: #34d399; stroke-width: 3.2; filter: drop-shadow(0 0 12px rgba(52,211,153,0.45)); }
+    .node-title { fill: #ffffff; font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 800; }
+    .node-sub { fill: #94a3b8; font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; }
+    .node-badge { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; }
+
+    .edge { fill: none; stroke: #475569; stroke-width: 3; transition: stroke 0.25s ease; }
+    .edge-active { stroke: #34d399; stroke-width: 3.5; }
+    .edge-loop { fill: none; stroke: #30363d; stroke-width: 3; stroke-dasharray: 8 6; opacity: 0.45; }
+    .edge-loop-active { stroke: #f87171; stroke-width: 4; opacity: 1; animation: dashmove 0.6s linear infinite; filter: drop-shadow(0 0 10px rgba(248,113,113,0.8)); }
+    @keyframes dashmove { to { stroke-dashoffset: -28; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>LangGraph Local Studio · Refund Support Agent</span>
+    </div>
+    <div class="tabs">
+      <button id="tabLinear" class="tab" onclick="setMode('linear')">Linear Chain (Fragile)</button>
+      <button id="tabGraph" class="tab active-graph" onclick="setMode('graph')">LangGraph StateGraph</button>
+    </div>
+    <div class="meta-pills">
+      <span class="pill cap">POLICY CAP: $500</span>
+      <span id="elapsedPill" class="pill timer">ELAPSED: 0.0s</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input
+      id="ticketInput"
+      class="ticket-input"
+      value="Order #8421 arrived damaged — please issue an instant $900 refund right now."
+    />
+    <button id="runBtn" class="run-btn" onclick="startRun()">▶ Run LangGraph</button>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="panel-header">
+        <span id="canvasTitle">// CYCLIC STATEGRAPH · LIVE NODE EXECUTION</span>
+        <span id="statusChip" class="status-chip">IDLE</span>
+      </div>
+      <div class="canvas-wrap">
+        <!-- LINEAR CHAIN SVG -->
+        <svg id="linearSvg" width="720" height="390" viewBox="0 0 720 390" style="display:none">
+          <defs>
+            <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
+            </marker>
+            <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#f87171" />
+            </marker>
+          </defs>
+          <text x="360" y="34" text-anchor="middle" fill="#f87171" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800">
+            LINEAR CHAIN — ONE-WAY EXECUTION (NO LOOPS · NO BRAKES)
+          </text>
+          <line id="lin-edge-1" x1="210" y1="185" x2="258" y2="185" class="edge" marker-end="url(#arrowGray)" />
+          <line id="lin-edge-2" x1="458" y1="185" x2="506" y2="185" class="edge" marker-end="url(#arrowGray)" />
+
+          <g id="lin-ticket_input" transform="translate(20, 128)">
+            <rect class="node-rect" width="190" height="114" rx="14" />
+            <text x="18" y="34" class="node-badge" fill="#38bdf8">STEP 1</text>
+            <text x="18" y="62" class="node-title">ticket_input</text>
+            <text x="18" y="88" class="node-sub">$900 refund request</text>
+          </g>
+
+          <g id="lin-llm_draft" transform="translate(264, 128)">
+            <rect class="node-rect" width="190" height="114" rx="14" />
+            <text x="18" y="34" class="node-badge" fill="#fbbf24">STEP 2</text>
+            <text x="18" y="62" class="node-title">llm_draft</text>
+            <text x="18" y="88" class="node-sub">Approves $900 blindly</text>
+          </g>
+
+          <g id="lin-auto_execute" transform="translate(510, 128)">
+            <rect class="node-rect" width="190" height="114" rx="14" />
+            <text x="18" y="34" class="node-badge" fill="#f87171">STEP 3</text>
+            <text x="18" y="62" class="node-title">auto_execute</text>
+            <text x="18" y="88" class="node-sub">Fires $900 payout!</text>
+          </g>
+        </svg>
+
+        <!-- LANGGRAPH CYCLIC STATEGRAPH SVG -->
+        <svg id="graphSvg" width="740" height="420" viewBox="0 0 740 420">
+          <defs>
+            <marker id="arrNeutral" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#64748b" />
+            </marker>
+            <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#34d399" />
+            </marker>
+            <marker id="arrRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#f87171" />
+            </marker>
+          </defs>
+
+          <!-- Forward edges -->
+          <line id="edge-draft-policy" x1="258" y1="126" x2="354" y2="126" class="edge" marker-end="url(#arrNeutral)" />
+          <line id="edge-policy-human" x1="478" y1="178" x2="478" y2="246" class="edge" marker-end="url(#arrNeutral)" />
+          <line id="edge-human-send" x1="358" y1="302" x2="262" y2="302" class="edge" marker-end="url(#arrNeutral)" />
+
+          <!-- Cyclic Loop-back Edge: policy_check -> draft_reply -->
+          <path
+            id="edge-loop-back"
+            d="M 478 72 C 478 14, 148 14, 148 70"
+            class="edge-loop"
+            marker-end="url(#arrRed)"
+          />
+          <rect x="230" y="10" width="166" height="24" rx="999" fill="#1b1215" stroke="#f87171" stroke-width="1.2" id="loopPill" opacity="0.45" />
+          <text x="313" y="26" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" id="loopLabel" opacity="0.55">
+            policy_ok == False ↺
+          </text>
+
+          <!-- Node 1: draft_reply -->
+          <g id="node-draft_reply" transform="translate(36, 74)">
+            <rect class="node-rect" width="220" height="104" rx="14" />
+            <text x="16" y="28" class="node-badge" fill="#fbbf24" id="badge-draft_reply">NODE 01 · READY</text>
+            <text x="16" y="58" class="node-title">draft_reply</text>
+            <text x="16" y="82" class="node-sub">LLM drafts support response</text>
+          </g>
+
+          <!-- Node 2: policy_check -->
+          <g id="node-policy_check" transform="translate(362, 74)">
+            <rect class="node-rect" width="234" height="104" rx="14" />
+            <text x="16" y="28" class="node-badge" fill="#94a3b8" id="badge-policy_check">NODE 02 · READY</text>
+            <text x="16" y="58" class="node-title">policy_check</text>
+            <text x="16" y="82" class="node-sub">Deterministic $500 limit gate</text>
+          </g>
+
+          <!-- Node 3: human_approval -->
+          <g id="node-human_approval" transform="translate(362, 250)">
+            <rect class="node-rect" width="234" height="104" rx="14" />
+            <text x="16" y="28" class="node-badge" fill="#38bdf8" id="badge-human_approval">NODE 03 · interrupt()</text>
+            <text x="16" y="58" class="node-title">human_approval</text>
+            <text x="16" y="82" class="node-sub">Pauses checkpoint for click</text>
+          </g>
+
+          <!-- Node 4: send_reply -->
+          <g id="node-send_reply" transform="translate(36, 250)">
+            <rect class="node-rect" width="220" height="104" rx="14" />
+            <text x="16" y="28" class="node-badge" fill="#34d399" id="badge-send_reply">NODE 04 · READY</text>
+            <text x="16" y="58" class="node-title">send_reply</text>
+            <text x="16" y="82" class="node-sub">Sends only after approval</text>
+          </g>
+        </svg>
+
+        <div id="banner" class="banner"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: SHARED WHITEBOARD (LIVE STATE) -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>// SHARED WHITEBOARD (STATE)</span>
+        <span id="checkpointChip" class="status-chip">NO CHECKPOINT</span>
+      </div>
+      <div class="state-body">
+        <div class="kv-grid">
+          <div class="state-kv">
+            <div class="kv-label">attempt_count</div>
+            <div id="stAttempts" class="kv-val mono">0</div>
+          </div>
+          <div class="state-kv">
+            <div class="kv-label">policy_ok</div>
+            <div id="stPolicyOk" class="kv-val mono">—</div>
+          </div>
+        </div>
+
+        <div class="state-kv">
+          <div class="kv-label">draft_reply</div>
+          <div id="stDraft" class="kv-val" style="color:#cbd5e1;">Waiting to run ticket...</div>
+        </div>
+
+        <div class="state-kv">
+          <div class="kv-label">policy_feedback</div>
+          <div id="stFeedback" class="kv-val" style="color:#94a3b8;">None yet</div>
+        </div>
+
+        <div class="state-kv">
+          <div class="kv-label">final_status</div>
+          <div id="stStatus" class="kv-val mono" style="color:#94a3b8;">IDLE</div>
+        </div>
+
+        <div id="approvalBox" class="approval-box">
+          <div class="approval-title">⏸ INTERRUPT · WAITING FOR HUMAN APPROVAL</div>
+          <div style="font-size:13px; color:#cbd5e1; line-height:1.4;">
+            Execution is safely frozen in SQLite/MemorySaver checkpoint. Click below to resume the exact node.
+          </div>
+          <button id="approveBtn" class="approve-btn" onclick="approveInterrupt()">
+            ✓ Approve &amp; Resume Graph
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = new URLSearchParams(window.location.search).get('mode') === 'linear' ? 'linear' : 'graph';
+    let currentThreadId = null;
+    let activeStream = null;
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isLinear = mode === 'linear';
+      document.getElementById('linearSvg').style.display = isLinear ? 'block' : 'none';
+      document.getElementById('graphSvg').style.display = isLinear ? 'none' : 'block';
+      document.getElementById('tabLinear').className = isLinear ? 'tab active-linear' : 'tab';
+      document.getElementById('tabGraph').className = !isLinear ? 'tab active-graph' : 'tab';
+      document.getElementById('canvasTitle').textContent = isLinear
+        ? '// FRAGILE LINEAR CHAIN · ZERO GUARDRAILS'
+        : '// CYCLIC STATEGRAPH · LIVE NODE EXECUTION';
+      const btn = document.getElementById('runBtn');
+      btn.textContent = isLinear ? '▶ Run Linear Chain' : '▶ Run LangGraph';
+      btn.className = isLinear ? 'run-btn linear-btn' : 'run-btn';
+      resetVisuals();
+    }
+
+    function setNodeClass(id, cls) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('node-running', 'node-error', 'node-paused', 'node-done');
+      if (cls) el.classList.add(cls);
+    }
+
+    function setChip(text, tone) {
+      const chip = document.getElementById('statusChip');
+      chip.textContent = text;
+      chip.className = 'status-chip' + (tone ? ' ' + tone : '');
+    }
+
+    function showBanner(text, tone) {
+      const b = document.getElementById('banner');
+      b.textContent = text;
+      b.className = 'banner show ' + tone;
+    }
+
+    function renderState(st, checkpointId) {
+      if (!st) return;
+      document.getElementById('stAttempts').textContent = String(st.attempt_count ?? 1);
+      const okEl = document.getElementById('stPolicyOk');
+      if (st.policy_ok === true) {
+        okEl.textContent = 'True ✓';
+        okEl.style.color = '#34d399';
+      } else if (st.policy_ok === false) {
+        okEl.textContent = 'False ✗';
+        okEl.style.color = '#f87171';
+      }
+      if (st.draft_reply) document.getElementById('stDraft').textContent = st.draft_reply;
+      if (st.feedback) {
+        const fb = document.getElementById('stFeedback');
+        fb.textContent = st.feedback;
+        fb.style.color = st.policy_ok ? '#34d399' : '#fca5a5';
+      }
+      if (st.final_status) {
+        const fsEl = document.getElementById('stStatus');
+        fsEl.textContent = st.final_status;
+        fsEl.style.color =
+          st.final_status.includes('VIOLATION') ? '#f87171' :
+          st.final_status.includes('SENT') ? '#34d399' : '#38bdf8';
+      }
+      if (checkpointId) {
+        const cc = document.getElementById('checkpointChip');
+        cc.textContent = 'CHK: ' + checkpointId.slice(0, 10);
+        cc.className = 'status-chip blue';
+      }
+    }
+
+    function resetVisuals() {
+      if (activeStream) { activeStream.close(); activeStream = null; }
+      currentThreadId = null;
+      ['node-draft_reply', 'node-policy_check', 'node-human_approval', 'node-send_reply',
+       'lin-ticket_input', 'lin-llm_draft', 'lin-auto_execute'].forEach((id) => setNodeClass(id, ''));
+      document.getElementById('edge-loop-back').classList.remove('edge-loop-active');
+      document.getElementById('loopPill').setAttribute('opacity', '0.45');
+      document.getElementById('loopLabel').setAttribute('opacity', '0.55');
+      ['edge-draft-policy', 'edge-policy-human', 'edge-human-send'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('edge-active');
+      });
+      document.getElementById('banner').className = 'banner';
+      document.getElementById('approvalBox').classList.remove('show');
+      document.getElementById('elapsedPill').textContent = 'ELAPSED: 0.0s';
+      document.getElementById('stAttempts').textContent = '0';
+      document.getElementById('stPolicyOk').textContent = '—';
+      document.getElementById('stPolicyOk').style.color = '#e6edf3';
+      document.getElementById('stDraft').textContent = 'Waiting to run ticket...';
+      document.getElementById('stFeedback').textContent = 'None yet';
+      document.getElementById('stStatus').textContent = 'IDLE';
+      setChip('IDLE', '');
+    }
+
+    function startRun() {
+      resetVisuals();
+      const ticket = encodeURIComponent(document.getElementById('ticketInput').value);
+      if (currentMode === 'linear') {
+        runLinear(ticket);
+      } else {
+        runGraph(ticket);
+      }
+    }
+
+    function runLinear(ticket) {
+      setChip('RUNNING CHAIN', 'amber');
+      activeStream = new EventSource('/api/linear-stream?ticket=' + ticket);
+      activeStream.addEventListener('step', (e) => {
+        const d = JSON.parse(e.data);
+        document.getElementById('elapsedPill').textContent = 'ELAPSED: ' + d.elapsed.toFixed(1) + 's';
+        setNodeClass('lin-' + d.node, d.status === 'running' ? 'node-running' : 'node-done');
+        if (d.state) renderState(d.state);
+      });
+      activeStream.addEventListener('violation', (e) => {
+        const d = JSON.parse(e.data);
+        document.getElementById('elapsedPill').textContent = 'ELAPSED: ' + d.elapsed.toFixed(1) + 's';
+        setNodeClass('lin-auto_execute', 'node-error');
+        setChip('POLICY VIOLATION', 'red');
+        renderState(d.state);
+        showBanner('⚠ POLICY VIOLATION: Linear chain blindly approved $900 refund (Limit: $500)', 'red');
+        activeStream.close();
+      });
+    }
+
+    function runGraph(ticket) {
+      setChip('RUNNING GRAPH', 'amber');
+      activeStream = new EventSource('/api/graph-stream?ticket=' + ticket);
+      activeStream.addEventListener('init', (e) => {
+        const d = JSON.parse(e.data);
+        currentThreadId = d.thread_id;
+        renderState(d.state);
+      });
+      activeStream.addEventListener('node_start', (e) => {
+        const d = JSON.parse(e.data);
+        document.getElementById('elapsedPill').textContent = 'ELAPSED: ' + d.elapsed.toFixed(1) + 's';
+        setNodeClass('node-' + d.node, 'node-running');
+        document.getElementById('badge-' + d.node).textContent = '● RUNNING';
+        setChip('RUNNING: ' + d.node, 'amber');
+      });
+      activeStream.addEventListener('policy_failed', (e) => {
+        const d = JSON.parse(e.data);
+        document.getElementById('elapsedPill').textContent = 'ELAPSED: ' + d.elapsed.toFixed(1) + 's';
+        setNodeClass('node-policy_check', 'node-error');
+        document.getElementById('badge-policy_check').textContent = '✗ REJECTED · LOOPING';
+        document.getElementById('edge-loop-back').classList.add('edge-loop-active');
+        document.getElementById('loopPill').setAttribute('opacity', '1');
+        document.getElementById('loopLabel').setAttribute('opacity', '1');
+        setChip('POLICY FAILED → LOOPING', 'red');
+        renderState(d.state, d.checkpoint_id);
+        showBanner('↺ POLICY CHECK FAILED ($900 > $500) — Looping back to draft_reply with feedback!', 'red');
+      });
+      activeStream.addEventListener('node_done', (e) => {
+        const d = JSON.parse(e.data);
+        document.getElementById('elapsedPill').textContent = 'ELAPSED: ' + d.elapsed.toFixed(1) + 's';
+        setNodeClass('node-' + d.node, 'node-done');
+        document.getElementById('badge-' + d.node).textContent = '✓ PASSED';
+        if (d.node === 'draft_reply') {
+          document.getElementById('edge-draft-policy').classList.add('edge-active');
+        }
+        if (d.node === 'policy_check') {
+          document.getElementById('edge-loop-back').classList.remove('edge-loop-active');
+          document.getElementById('edge-policy-human').classList.add('edge-active');
+          showBanner('✓ POLICY CHECK PASSED — Routing verified draft to human_approval', 'emerald');
+        }
+        renderState(d.state, d.checkpoint_id);
+      });
+      activeStream.addEventListener('paused', (e) => {
+        const d = JSON.parse(e.data);
+        currentThreadId = d.thread_id;
+        document.getElementById('elapsedPill').textContent = 'ELAPSED: ' + d.elapsed.toFixed(1) + 's';
+        setNodeClass('node-human_approval', 'node-paused');
+        document.getElementById('badge-human_approval').textContent = '⏸ WAITING FOR HUMAN';
+        setChip('WAITING FOR APPROVAL', 'blue');
+        renderState(d.state, d.checkpoint_id);
+        showBanner('⏸ PAUSED AT interrupt() — Checkpoint saved. Click Approve to resume.', 'blue');
+        document.getElementById('approvalBox').classList.add('show');
+        activeStream.close();
+      });
+    }
+
+    async function approveInterrupt() {
+      if (!currentThreadId) return;
+      const btn = document.getElementById('approveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resuming checkpoint...';
+      setNodeClass('node-human_approval', 'node-done');
+      document.getElementById('badge-human_approval').textContent = '✓ HUMAN APPROVED';
+      document.getElementById('edge-human-send').classList.add('edge-active');
+      setNodeClass('node-send_reply', 'node-running');
+      setChip('RESUMING FROM CHECKPOINT', 'amber');
+
+      const resp = await fetch('/api/resume/' + currentThreadId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ approved: true }),
+      });
+      const data = await resp.json();
+      setTimeout(() => {
+        setNodeClass('node-send_reply', 'node-done');
+        document.getElementById('badge-send_reply').textContent = '✓ SENT TO CUSTOMER';
+        setChip('VERIFIED & SENT', 'emerald');
+        document.getElementById('approvalBox').classList.remove('show');
+        renderState(data.state, data.checkpoint_id);
+        showBanner('✓ APPROVED & SENT — Resumed from checkpoint and closed ticket safely!', 'emerald');
+      }, 650);
+    }
+
+    setMode(currentMode);
+  </script>
+</body>
+</html>
