@@ -64,9 +64,10 @@ public class InvoiceBillingService {
         if (amountCents <= 0 || maxRetries < 1) {
             throw new IllegalArgumentException("Invalid amount or retry count");
         }
+        String formatted = String.format("%d.%02d", amountCents / 100, Math.abs(amountCents % 100));
         return String.format(
                 "CHARGED %s | %s %s | maxRetries=%d",
-                invoiceId, currency, formatUsd(amountCents), maxRetries);
+                invoiceId, currency, formatted, maxRetries);
     }
 
     // 4. Field shadowing bug vs explicit this + tight block scope
