@@ -1,0 +1,6 @@
+{
+  "port": 4173,
+  "startCmd": "node server.mjs",
+  "flowFile": "demo-flow.mjs",
+  "stepPauseMs": 1250
+}
