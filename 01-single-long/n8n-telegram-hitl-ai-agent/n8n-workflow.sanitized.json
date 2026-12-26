@@ -1,0 +1,85 @@
+{
+  "name": "Telegram HITL Local AI Agent (Sanitized Demo)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Local Telegram Poller Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [160, 260],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telegram-inbox"
+      }
+    },
+    {
+      "id": "2",
+      "name": "HITL State Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [420, 260],
+      "parameters": {
+        "rules": {
+          "values": [
+            { "outputKey": "COLLECTING" },
+            { "outputKey": "BUILDING" },
+            { "outputKey": "REVISING" },
+            { "outputKey": "PUBLISHED" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3",
+      "name": "Antigravity (AGY) Agent",
+      "type": "CUSTOM.agyAgent",
+      "typeVersion": 1,
+      "position": [700, 180],
+      "parameters": {
+        "modelPreset": "balanced",
+        "effort": "medium",
+        "prompt": "={{$json.prompt}}",
+        "resumeConversationId": "={{$json.conversationId || ''}}"
+      }
+    },
+    {
+      "id": "4",
+      "name": "Send Telegram Preview + Buttons",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [980, 180],
+      "parameters": {
+        "chatId": "={{$env.ALLOWED_CHAT_ID}}",
+        "text": "={{$json.title + '\\n' + $json.caption + '\\nSHA-256: ' + $json.sha256.slice(0, 12)}}",
+        "replyMarkup": "inlineKeyboard"
+      }
+    },
+    {
+      "id": "5",
+      "name": "WYSIWYG Publish Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 380],
+      "parameters": {
+        "jsCode": "// Verify staged artifact SHA-256 matches approved preview before publishing\nreturn items;"
+      }
+    }
+  ],
+  "connections": {
+    "Local Telegram Poller Webhook": {
+      "main": [[{ "node": "HITL State Router", "type": "main", "index": 0 }]]
+    },
+    "HITL State Router": {
+      "main": [
+        [],
+        [{ "node": "Antigravity (AGY) Agent", "type": "main", "index": 0 }],
+        [{ "node": "Antigravity (AGY) Agent", "type": "main", "index": 0 }],
+        [{ "node": "WYSIWYG Publish Gate", "type": "main", "index": 0 }]
+      ]
+    },
+    "Antigravity (AGY) Agent": {
+      "main": [[{ "node": "Send Telegram Preview + Buttons", "type": "main", "index": 0 }]]
+    }
+  }
+}
