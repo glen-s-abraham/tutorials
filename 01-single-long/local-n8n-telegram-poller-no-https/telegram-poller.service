@@ -1,0 +1,17 @@
+[Unit]
+Description=Local Telegram Long-Poller for Self-Hosted n8n
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/telegram-n8n-poller
+EnvironmentFile=%h/telegram-n8n-poller/.env
+ExecStart=/usr/bin/env node %h/telegram-n8n-poller/poller.mjs
+Restart=always
+RestartSec=3
+StandardOutput=append:%h/telegram-n8n-poller/poller.log
+StandardError=append:%h/telegram-n8n-poller/poller.log
+
+[Install]
+WantedBy=default.target
