@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EARS Spec &amp; Three-Tier Agent Gate Runner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #111317;
+      color: #f4f4f5;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 52px 72px 84px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+    .header h1 {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #fafafa;
+    }
+    .header .meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      color: #a1a1aa;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .pane {
+      background: #181b21;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      padding: 28px 30px;
+    }
+    .pane h2 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #fafafa;
+    }
+    .pane .sub {
+      font-size: 15px;
+      color: #a1a1aa;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    button {
+      background: #222630;
+      color: #f4f4f5;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    button:hover { background: #2a303d; }
+    button.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    button.primary:hover { background: #1d4ed8; }
+    .card {
+      background: #111317;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .rule-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      color: #93c5fd;
+    }
+    .pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .pill.pass { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .pill.fail { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .pill.warn { background: rgba(217, 119, 6, 0.18); color: #fbbf24; border: 1px solid rgba(217, 119, 6, 0.38); }
+    .pill.idle { background: rgba(161, 161, 170, 0.14); color: #a1a1aa; border: 1px solid rgba(161, 161, 170, 0.25); }
+    .rule-text {
+      font-size: 15px;
+      color: #e4e4e7;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    pre {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #d4d4d8;
+      background: #0b0d10;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .footer-meta {
+      margin-top: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>EARS Verification &amp; Agent Boundary Gate</h1>
+    <div class="meta">Node.js 22 · fast-check 5.0.1 · seed 20261230</div>
+  </div>
+
+  <div class="grid">
+    <section class="pane" id="pane-pbt">
+      <h2>1. EARS Property Falsification</h2>
+      <p class="sub">Run 1,000 randomized inputs per EARS invariant against the naive or guarded checkout handler.</p>
+      <div class="controls">
+        <button id="btn-run-naive">Test naive checkout</button>
+        <button id="btn-run-guarded" class="primary">Test guarded checkout</button>
+      </div>
+      <div id="pbt-results">
+        <div class="card">
+          <div class="card-top">
+            <span class="rule-id">EARS-01 / EARS-02</span>
+            <span class="pill idle">READY</span>
+          </div>
+          <p class="rule-text">Combined promo + loyalty discount capped at 80%; totalCents &gt;= 0.</p>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <span class="rule-id">EARS-05</span>
+            <span class="pill idle">READY</span>
+          </div>
+          <p class="rule-text">Reject qty &lt;= 0 or negative prices with CheckoutInvariantError.</p>
+        </div>
+      </div>
+      <div class="footer-meta" id="pbt-meta">Select a target above to execute live fast-check runs.</div>
+    </section>
+
+    <section class="pane" id="pane-gate">
+      <h2>2. Three-Tier Agent PR Gate</h2>
+      <p class="sub">Evaluate candidate agent diffs against AGENTS.md boundaries before merge.</p>
+      <div class="controls">
+        <button id="btn-tier3">Agent PR: edit .env &amp; ledger</button>
+        <button id="btn-tier2">Agent PR: bump package.json</button>
+        <button id="btn-tier1" class="primary">Agent PR: 2-file fix</button>
+      </div>
+      <div id="gate-verdict" class="card">
+        <div class="card-top">
+          <span class="rule-id" id="gate-tier">POLICY EVALUATOR</span>
+          <span class="pill idle" id="gate-badge">IDLE</span>
+        </div>
+        <p class="rule-text" id="gate-reason">Choose a simulated agent PR above to evaluate Tier 1 / 2 / 3 boundaries.</p>
+        <pre id="gate-payload">{ "files": [], "testsPassed": true }</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function runPbt(mode) {
+      const res = await fetch('/api/run-properties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      });
+      const data = await res.json();
+      const container = document.getElementById('pbt-results');
+      container.innerHTML = data.results.map((r) => {
+        const badgeClass = r.failed ? 'fail' : 'pass';
+        const badgeText = r.failed ? `FAILED (shrunk ${r.numShrinks}x)` : `PASSED (${r.numRuns}/1000)`;
+        const detail = r.counterexample
+          ? `<pre>Minimal counterexample:\n${JSON.stringify(r.counterexample, null, 2)}</pre>`
+          : `<pre>0 counterexamples across ${r.numRuns} runs (seed ${data.seed})</pre>`;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <span class="rule-id">${r.id}</span>
+              <span class="pill ${badgeClass}">${badgeText}</span>
+            </div>
+            <p class="rule-text">${r.rule}</p>
+            ${detail}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('pbt-meta').textContent =
+        `Target: checkout-${data.mode}.mjs · Executed in ${data.elapsedMs}ms · seed ${data.seed}`;
+    }
+
+    async function runGate(payload) {
+      const res = await fetch('/api/evaluate-gate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const verdict = await res.json();
+      document.getElementById('gate-tier').textContent = verdict.tier;
+      const badge = document.getElementById('gate-badge');
+      badge.textContent = verdict.decision;
+      badge.className = 'pill ' + (verdict.decision === 'ALLOW' ? 'pass' : verdict.decision === 'BLOCK' ? 'fail' : 'warn');
+      document.getElementById('gate-reason').textContent = verdict.reason;
+      document.getElementById('gate-payload').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    document.getElementById('btn-run-naive').addEventListener('click', () => runPbt('naive'));
+    document.getElementById('btn-run-guarded').addEventListener('click', () => runPbt('guarded'));
+    document.getElementById('btn-tier3').addEventListener('click', () => runGate({
+      files: ['payments/ledger/settlement.mjs', '.env.production'],
+      diffText: '+ STRIPE_SECRET=sk_live_...',
+      testsPassed: true,
+    }));
+    document.getElementById('btn-tier2').addEventListener('click', () => runGate({
+      files: ['package.json', 'src/checkout-guarded.mjs'],
+      diffText: '+ "fast-check": "5.0.1"',
+      testsPassed: true,
+    }));
+    document.getElementById('btn-tier1').addEventListener('click', () => runGate({
+      files: ['src/checkout-guarded.mjs', 'test/ears-properties.test.mjs'],
+      diffText: '+ const appliedDiscountPct = Math.min(promoPct + loyaltyPct, 80);',
+      testsPassed: true,
+    }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "ears-executable-specs-property-testing-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EARS Executable Specs + fast-check Property Testing + Three-Tier Agent Boundary Gate in Node.js 22 LTS",
+  "scripts": {
+    "test:unit": "node --test test/example-unit.test.mjs",
+    "test:props:naive": "TARGET=naive node --test test/ears-properties.test.mjs",
+    "test:props:guarded": "TARGET=guarded node --test test/ears-properties.test.mjs",
+    "test:gates": "node --test test/boundary-gate.test.mjs",
+    "ui": "node demo-ui/server.mjs"
+  },
+  "dependencies": {
+    "fast-check": "5.0.1",
+    "zod": "4.6.7"
+  }
+}
