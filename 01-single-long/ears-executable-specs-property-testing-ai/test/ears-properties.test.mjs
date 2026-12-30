@@ -12,8 +12,8 @@ const { calculateCheckout } = mod;
 const SEED = 20261230;
 const NUM_RUNS = 1000;
 
-test(`[${target}] EARS-01 & EARS-02: totalCents stays bounded and combined discount never exceeds 80%`, () => {
-  fc.assert(
+test(`[${target}] EARS-01 & EARS-02: totalCents stays bounded and combined discount never exceeds 80%`, async () => {
+  await fc.assert(
     fc.property(
       fc.integer({ min: 100, max: 500_000 }),
       fc.integer({ min: 1, max: 50 }),
@@ -43,8 +43,8 @@ test(`[${target}] EARS-01 & EARS-02: totalCents stays bounded and combined disco
   );
 });
 
-test(`[${target}] EARS-05: invalid qty <= 0 or negative price must reject instead of returning negative total`, () => {
-  fc.assert(
+test(`[${target}] EARS-05: invalid qty <= 0 or negative price must reject instead of returning negative total`, async () => {
+  await fc.assert(
     fc.property(
       fc.integer({ min: 100, max: 50_000 }),
       fc.integer({ min: -50, max: 0 }),
@@ -60,8 +60,8 @@ test(`[${target}] EARS-05: invalid qty <= 0 or negative price must reject instea
   );
 });
 
-test(`[${target}] EARS-01 idempotency: identical checkout inputs always produce identical output`, () => {
-  fc.assert(
+test(`[${target}] EARS-01 idempotency: identical checkout inputs always produce identical output`, async () => {
+  await fc.assert(
     fc.property(
       fc.integer({ min: 0, max: 200_000 }),
       fc.integer({ min: 1, max: 25 }),

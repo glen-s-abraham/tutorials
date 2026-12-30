@@ -10,11 +10,11 @@ import { evaluateAgentAction } from '../src/boundary-gate.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4175);
 
-function runPropertyAudit(mode) {
+async function runPropertyAudit(mode) {
   const fn = mode === 'naive' ? calculateNaive : calculateGuarded;
   const started = performance.now();
 
-  const checkDiscountCap = fc.check(
+  const checkDiscountCap = await fc.check(
     fc.property(
       fc.integer({ min: 100, max: 500_000 }),
       fc.integer({ min: 1, max: 50 }),
@@ -30,7 +30,7 @@ function runPropertyAudit(mode) {
     { numRuns: 1000, seed: 20261230 }
   );
 
-  const checkNegativeQty = fc.check(
+  const checkNegativeQty = await fc.check(
     fc.property(
       fc.integer({ min: 100, max: 50_000 }),
       fc.integer({ min: -50, max: 0 }),
@@ -125,7 +125,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && url.pathname === '/api/run-properties') {
     const body = await readJsonBody(req);
-    const report = runPropertyAudit(body.mode === 'naive' ? 'naive' : 'guarded');
+    const report = await runPropertyAudit(body.mode === 'naive' ? 'naive' : 'guarded');
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(report));
     return;
