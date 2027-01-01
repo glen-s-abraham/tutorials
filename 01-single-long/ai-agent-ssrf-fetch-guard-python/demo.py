@@ -162,7 +162,9 @@ def main() -> None:
             run_safe_demo(meta_port, pub_port)
     finally:
         meta_server.shutdown()
+        meta_server.server_close()
         pub_server.shutdown()
+        pub_server.server_close()
 
 
 if __name__ == "__main__":

@@ -98,6 +98,18 @@ def parse_and_validate_url(
     return scheme, hostname, port, path
 
 
+class PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """Connect to a validated IP while verifying TLS SNI/certificate against hostname."""
+
+    def __init__(self, hostname: str, pinned_ip: str, port: int, timeout: float) -> None:
+        super().__init__(hostname, port=port, timeout=timeout, context=ssl.create_default_context())
+        self._pinned_ip = pinned_ip
+
+    def connect(self) -> None:
+        raw_sock = socket.create_connection((self._pinned_ip, self.port), self.timeout)
+        self.sock = self._context.wrap_socket(raw_sock, server_hostname=self.host)
+
+
 def _open_pinned_connection(
     scheme: str,
     pinned_ip: str,
@@ -107,10 +119,7 @@ def _open_pinned_connection(
 ) -> http.client.HTTPConnection:
     """Connect directly to the validated IP so DNS rebinding cannot swap targets."""
     if scheme == "https":
-        ctx = ssl.create_default_context()
-        conn = http.client.HTTPSConnection(pinned_ip, port=port, timeout=timeout, context=ctx)
-        conn._tunnel_host = hostname
-        return conn
+        return PinnedHTTPSConnection(hostname, pinned_ip, port=port, timeout=timeout)
     return http.client.HTTPConnection(pinned_ip, port=port, timeout=timeout)
 
 
